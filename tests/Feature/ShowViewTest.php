@@ -29,6 +29,7 @@ class ShowViewTest extends TestCase
             'name' => 'Test User',
             'email' => 'showtest@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
 
         $this->supplier = Supplier::create([

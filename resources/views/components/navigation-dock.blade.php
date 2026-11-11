@@ -15,14 +15,21 @@
 
         {{-- Nav Links --}}
         @php
+            $isAdmin = Auth::check() && Auth::user()->isAdmin();
             $links = [
                 ['route' => 'dashboard', 'icon' => 'bi-grid-1x2', 'active_icon' => 'bi-grid-1x2-fill', 'label' => 'Inicio', 'key' => '1'],
                 ['route' => 'products.index', 'icon' => 'bi-box-seam', 'active_icon' => 'bi-box-seam-fill', 'label' => 'Productos', 'key' => '2'],
-                ['route' => 'suppliers.index', 'icon' => 'bi-truck', 'active_icon' => 'bi-truck', 'label' => 'Proveedores', 'key' => '3'],
-                ['route' => 'purchases.index', 'icon' => 'bi-cart-check', 'active_icon' => 'bi-cart-check-fill', 'label' => 'Compras', 'key' => '4'],
                 ['route' => 'pos', 'icon' => 'bi-shop', 'active_icon' => 'bi-shop', 'label' => 'Punto de Venta', 'key' => '5'],
                 ['route' => 'clients.index', 'icon' => 'bi-people', 'active_icon' => 'bi-people-fill', 'label' => 'Clientes', 'key' => '6'],
             ];
+
+            if ($isAdmin) {
+                array_splice($links, 2, 0, [
+                    ['route' => 'suppliers.index', 'icon' => 'bi-truck', 'active_icon' => 'bi-truck', 'label' => 'Proveedores', 'key' => '3'],
+                    ['route' => 'purchases.index', 'icon' => 'bi-cart-check', 'active_icon' => 'bi-cart-check-fill', 'label' => 'Compras', 'key' => '4'],
+                ]);
+                $links[] = ['route' => 'reports.sales', 'icon' => 'bi-bar-chart', 'active_icon' => 'bi-bar-chart-fill', 'label' => 'Reportes', 'key' => '7'];
+            }
         @endphp
 
         @foreach($links as $link)

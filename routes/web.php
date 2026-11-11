@@ -9,6 +9,7 @@ use App\Http\Controllers\PosController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,16 +25,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Punto de venta (terminal POS, separada de la lista de ventas)
     Route::get('/pos', [PosController::class, 'create'])->name('pos');
 
-    // CRUDs de Recursos
+    // CRUDs de Recursos (acceso para admin y vendedor)
     Route::resource('products', ProductController::class);
-    Route::resource('suppliers', SupplierController::class);
     Route::resource('clients', ClientController::class);
-    Route::resource('purchases', PurchaseController::class);
     Route::resource('sales', SaleController::class);
 
-    // Configuración de la aplicación (IVA y descuentos por tier)
-    Route::get('/settings', [SettingController::class, 'show'])->name('settings.show');
-    Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+    // Recursos restringidos al rol admin
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('suppliers', SupplierController::class);
+        Route::resource('purchases', PurchaseController::class);
+
+        // Configuración de la aplicación (IVA y descuentos por tier)
+        Route::get('/settings', [SettingController::class, 'show'])->name('settings.show');
+        Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+
+        // Reportes (con exportación a PDF)
+        Route::get('/reports/sales', [ReportController::class, 'index'])->name('reports.sales');
+        Route::get('/reports/sales/pdf', [ReportController::class, 'pdf'])->name('reports.sales.pdf');
+    });
 
     // Perfil de usuario (Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

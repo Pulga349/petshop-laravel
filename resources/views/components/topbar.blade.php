@@ -17,6 +17,7 @@
                     elseif(request()->routeIs('purchases.*')) { $icon = 'bi-cart-check'; $title = 'Compras'; }
                     elseif(request()->routeIs('pos')) { $icon = 'bi-shop'; $title = 'Punto de Venta'; }
                     elseif(request()->routeIs('sales.*')) { $icon = 'bi-cash-stack'; $title = 'Ventas'; }
+                    elseif(request()->routeIs('reports.*')) { $icon = 'bi-bar-chart'; $title = 'Reportes'; }
                     elseif(request()->routeIs('profile.*')) { $icon = 'bi-person-badge'; $title = 'Perfil'; }
                 @endphp
                 <i class="bi {{ $icon }} text-accent text-lg"></i>
@@ -40,9 +41,11 @@
         <button class="icon-button hidden sm:inline-flex" aria-label="Ayuda">
             <i class="bi bi-question-circle text-xl"></i>
         </button>
+        @if(Auth::check() && Auth::user()->isAdmin())
         <a href="{{ route('settings.show') }}" class="icon-button hidden sm:inline-flex" aria-label="Configuración">
             <i class="bi bi-gear text-xl"></i>
         </a>
+        @endif
         <button class="icon-button relative" aria-label="Notificaciones">
             <i class="bi bi-bell text-xl"></i>
             <span class="absolute right-2 top-2 h-2 w-2 bg-danger" title="Notificaciones sin leer" aria-hidden="true"></span>
@@ -53,7 +56,7 @@
         <a href="{{ route('profile.edit') }}" class="group flex items-center gap-2 pl-1" aria-label="Abrir perfil de {{ Auth::user()->name ?? 'Usuario' }}">
             <div class="text-right hidden sm:block">
                 <p class="text-sm font-semibold leading-tight text-white">{{ Auth::user()->name ?? 'Usuario' }}</p>
-                <p class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Administrador</p>
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">{{ Auth::user()->isAdmin() ? 'Administrador' : 'Vendedor' }}</p>
             </div>
 
             <div class="relative">

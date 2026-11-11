@@ -173,17 +173,19 @@ class DashboardController extends Controller
         $rangeEnd = now()->endOfMonth();
 
         // Single GROUP BY query for monthly sales
-        $monthlySales = Sale::selectRaw('strftime("%Y", date) as year, strftime("%m", date) as month, SUM(total) as total')
+        $salesParts = $this->monthParts('date');
+        $monthlySales = Sale::selectRaw("{$salesParts['year']} as year, {$salesParts['month']} as month, SUM(total) as total")
             ->whereBetween('date', [$rangeStart, $rangeEnd])
-            ->groupByRaw('strftime("%Y", date), strftime("%m", date)')
+            ->groupByRaw("{$salesParts['year']}, {$salesParts['month']}")
             ->get()
             ->keyBy(fn($item) => $item->year . '-' . str_pad($item->month, 2, '0', STR_PAD_LEFT));
 
         // Single GROUP BY query for monthly purchases
-        $monthlyPurchases = Purchase::selectRaw('strftime("%Y", purchases.date) as year, strftime("%m", purchases.date) as month, SUM(purchase_details.subtotal) as total')
+        $purchaseParts = $this->monthParts('purchases.date');
+        $monthlyPurchases = Purchase::selectRaw("{$purchaseParts['year']} as year, {$purchaseParts['month']} as month, SUM(purchase_details.subtotal) as total")
             ->join('purchase_details', 'purchases.id', '=', 'purchase_details.purchase_id')
             ->whereBetween('purchases.date', [$rangeStart, $rangeEnd])
-            ->groupByRaw('strftime("%Y", purchases.date), strftime("%m", purchases.date)')
+            ->groupByRaw("{$purchaseParts['year']}, {$purchaseParts['month']}")
             ->get()
             ->keyBy(fn($item) => $item->year . '-' . str_pad($item->month, 2, '0', STR_PAD_LEFT));
 
@@ -199,6 +201,19 @@ class DashboardController extends Controller
             'labels' => $labels,
             'sales' => $sales,
             'purchases' => $purchases,
+        ];
+    }
+
+    /**
+     * Year/month extraction SQL fragments, portable between MySQL and SQLite.
+     */
+    private function monthParts(string $column): array
+    {
+        $isMysql = DB::getDriverName() === 'mysql';
+
+        return [
+            'year' => $isMysql ? "DATE_FORMAT({$column}, '%Y')" : "strftime('%Y', {$column})",
+            'month' => $isMysql ? "DATE_FORMAT({$column}, '%m')" : "strftime('%m', {$column})",
         ];
     }
 }
