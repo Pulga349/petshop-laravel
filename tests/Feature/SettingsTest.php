@@ -20,6 +20,7 @@ class SettingsTest extends TestCase
             'name' => 'Settings User',
             'email' => 'settings@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
     }
 

@@ -10,9 +10,16 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Admin user
-        User::factory()->create([
+        User::factory()->admin()->create([
             'name' => 'martin m',
             'email' => 'admin@petshop.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        // 1b. Vendedor user (rol con permisos limitados)
+        User::factory()->create([
+            'name' => 'Vendedor Demo',
+            'email' => 'vendedor@petshop.com',
             'password' => bcrypt('password'),
         ]);
 

@@ -22,9 +22,14 @@
             <a href="{{ route('sales.index') }}" title="Ventas" class="sidebar-link {{ request()->routeIs('sales.*') ? 'is-active' : '' }}">
                 <i class="bi bi-cash-stack min-w-6 text-center text-lg" aria-hidden="true"></i><span class="sidebar-text">Ventas</span>
             </a>
+            @if(Auth::check() && Auth::user()->isAdmin())
             <a href="{{ route('purchases.index') }}" title="Compras" class="sidebar-link {{ request()->routeIs('purchases.*') ? 'is-active' : '' }}">
                 <i class="bi bi-cart-check min-w-6 text-center text-lg" aria-hidden="true"></i><span class="sidebar-text">Compras</span>
             </a>
+            <a href="{{ route('reports.sales') }}" title="Reportes" class="sidebar-link {{ request()->routeIs('reports.*') ? 'is-active' : '' }}">
+                <i class="bi bi-bar-chart min-w-6 text-center text-lg" aria-hidden="true"></i><span class="sidebar-text">Reportes</span>
+            </a>
+            @endif
         </div>
 
         <div class="space-y-1">
@@ -32,9 +37,11 @@
             <a href="{{ route('products.index') }}" title="Productos" class="sidebar-link {{ request()->routeIs('products.*') ? 'is-active' : '' }}">
                 <i class="bi bi-box-seam min-w-6 text-center text-lg" aria-hidden="true"></i><span class="sidebar-text">Productos</span>
             </a>
+            @if(Auth::check() && Auth::user()->isAdmin())
             <a href="{{ route('suppliers.index') }}" title="Proveedores" class="sidebar-link {{ request()->routeIs('suppliers.*') ? 'is-active' : '' }}">
                 <i class="bi bi-truck min-w-6 text-center text-lg" aria-hidden="true"></i><span class="sidebar-text">Proveedores</span>
             </a>
+            @endif
         </div>
 
         <div class="space-y-1">

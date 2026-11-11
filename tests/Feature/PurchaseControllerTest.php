@@ -25,6 +25,7 @@ class PurchaseControllerTest extends TestCase
             'name' => 'Test User',
             'email' => 'test@test.com',
             'password' => bcrypt('password'),
+            'role' => User::ROLE_ADMIN,
         ]);
 
         $this->supplier = Supplier::create([
