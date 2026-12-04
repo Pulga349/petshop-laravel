@@ -66,7 +66,7 @@
                     <p class="text-lg text-white">{{ $product->supplier->contact_person ?? '-' }}</p>
                 </div>
                 <div>
-                    <p class="text-sm text-neutral-400">Email</p>
+                    <p class="text-sm text-neutral-400">Correo</p>
                     <p class="text-lg text-white">{{ $product->supplier->email ?? '-' }}</p>
                 </div>
                 <div>

@@ -63,8 +63,8 @@ class ClientControllerTest extends TestCase
         // Beta Client should show Bronze tier (500 < 1000)
         $response->assertSee('Bronze');
 
-        // Alpha Client sales were 30 and 10 days ago — should be Active
-        $response->assertSee('Active');
+        // Alpha Client sales were 30 and 10 days ago — should be Activo
+        $response->assertSee('Activo');
     }
 
     public function test_index_shows_na_when_no_sales(): void

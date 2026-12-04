@@ -1,7 +1,6 @@
 <div id="toast-container"
      x-data="toastContainer()"
-     x-init="init()"
-     class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
+     class="pointer-events-none fixed bottom-28 right-4 z-[120] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
 
     <template x-for="toast in toasts" :key="toast.id">
         <div :data-toast-id="toast.id"

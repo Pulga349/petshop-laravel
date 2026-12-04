@@ -83,6 +83,11 @@ class ClientController extends Controller
 
     public function destroy(Client $client): RedirectResponse
     {
+        if ($client->sales()->exists()) {
+            return redirect()->route('clients.index')
+                ->with('error', 'No se puede eliminar: el cliente tiene ventas registradas.');
+        }
+
         $client->delete();
         return redirect()->route('clients.index')->with('success', 'Cliente eliminado correctamente');
     }

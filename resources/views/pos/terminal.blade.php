@@ -14,6 +14,8 @@
     $clientPayload = $clients->map(fn ($client) => [
         'id' => $client->id,
         'name' => $client->name,
+        'email' => $client->email,
+        'phone' => $client->phone,
         'tier' => $client->tier ?? 'Bronze',
     ])->values()->all();
 
@@ -166,20 +168,61 @@
                     </span>
                 </div>
 
-                <!-- Cliente -->
+                <!-- Cliente: búsqueda dinámica por nombre, correo o teléfono -->
                 <div class="border-b border-line bg-surface p-4">
-                    <label for="client_id" class="field-label">Cliente <span class="required">*</span></label>
-                    <select name="client_id" id="client_id" x-model="clientId" required class="field-control">
-                        <option value="">Seleccioná un cliente</option>
-                        @foreach($clients as $client)
-                            <option value="{{ $client->id }}">{{ $client->name }}</option>
-                        @endforeach
-                    </select>
-                    <div class="mt-2" x-show="selectedClient" x-cloak>
-                        <span class="status-badge border border-line bg-surface-raised text-white">
-                            <span class="mr-1.5 h-1.5 w-1.5 bg-accent" aria-hidden="true"></span>
-                            <span x-text="tierBadge"></span>
-                        </span>
+                    <label for="client_search" class="field-label">Cliente <span class="required">*</span></label>
+                    <input type="hidden" name="client_id" :value="clientId">
+
+                    <div class="relative" @click.outside="clientOpen = false">
+                        <i class="bi bi-person-search absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" aria-hidden="true"></i>
+                        <input id="client_search" x-ref="clientSearch" type="search"
+                               x-model="clientQuery"
+                               @focus="startClientSearch()"
+                               @input="clientOpen = true; clientHighlight = 0"
+                               @keydown.arrow-down.prevent="moveClientHighlight(1)"
+                               @keydown.arrow-up.prevent="moveClientHighlight(-1)"
+                               @keydown.enter.prevent="chooseHighlightedClient()"
+                               @keydown.escape.stop.prevent="clientOpen = false"
+                               role="combobox" aria-autocomplete="list" aria-controls="client-results"
+                               :aria-expanded="clientOpen ? 'true' : 'false'"
+                               autocomplete="off"
+                               placeholder="Escribí nombre, correo o teléfono…"
+                               class="field-control pl-10">
+
+                        <div x-show="clientOpen" x-cloak id="client-results" role="listbox"
+                             class="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto border border-line bg-surface-raised shadow-xl">
+                            <template x-for="(client, index) in filteredClients" :key="client.id">
+                                <button type="button" role="option"
+                                        :aria-selected="index === clientHighlight ? 'true' : 'false'"
+                                        @click="selectClient(client)"
+                                        @mouseenter="clientHighlight = index"
+                                        :class="index === clientHighlight ? 'bg-surface-hover text-white' : 'text-neutral-300'"
+                                        class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors">
+                                    <span class="min-w-0">
+                                        <span class="block truncate font-medium" x-text="client.name"></span>
+                                        <span class="block truncate text-xs text-neutral-400" x-text="client.email || client.phone || 'Sin contacto'"></span>
+                                    </span>
+                                    <span class="status-badge shrink-0 border border-line bg-surface text-white" x-text="client.tier"></span>
+                                </button>
+                            </template>
+                            <p x-show="filteredClients.length === 0" class="px-3 py-4 text-center text-sm text-neutral-400">
+                                Sin clientes que coincidan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 flex items-center justify-between gap-3" x-show="selectedClient" x-cloak>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-medium text-white" x-text="selectedClient ? selectedClient.name : ''"></p>
+                            <span class="status-badge mt-1 border border-line bg-surface-raised text-white">
+                                <span class="mr-1.5 h-1.5 w-1.5 bg-accent" aria-hidden="true"></span>
+                                <span x-text="tierBadge"></span>
+                            </span>
+                        </div>
+                        <button type="button" class="icon-button shrink-0" @click="clearClient()"
+                                aria-label="Quitar cliente seleccionado">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -305,6 +348,9 @@
         tab: '__best__',
         cart: [],
         clientId: @json(old('client_id', '')),
+        clientQuery: '',
+        clientOpen: false,
+        clientHighlight: 0,
         paymentMethod: @json(old('payment_method', '')),
         amountPaid: @json(old('amount_paid', '')),
         cancelUrl: @json(route('sales.index')),
@@ -318,6 +364,25 @@
         get selectedClient() {
             if (this.clientId === '' || this.clientId === null || this.clientId === undefined) return null;
             return this.clients.find(c => String(c.id) === String(this.clientId)) || null;
+        },
+        get filteredClients() {
+            const query = this.clientQuery.trim();
+
+            if (query === '') {
+                return [...this.clients]
+                    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+                    .slice(0, 12);
+            }
+
+            const needle = this.normalize(query);
+            const digits = query.replace(/\D/g, '');
+
+            return this.clients.filter(client => {
+                if (this.normalize(client.name).includes(needle)) return true;
+                if (this.normalize(client.email).includes(needle)) return true;
+                if (digits.length >= 3 && (client.phone || '').replace(/\D/g, '').includes(digits)) return true;
+                return false;
+            }).slice(0, 12);
         },
         get tierBadge() {
             const client = this.selectedClient;
@@ -357,7 +422,7 @@
             return Math.max(0, this.total - this.pago);
         },
         get canSubmit() {
-            if (!this.clientId) return false;
+            if (!this.selectedClient) return false;
             if (this.cart.length === 0) return false;
             if (!this.paymentMethod) return false;
             if (this.paymentMethod === 'efectivo') {
@@ -384,6 +449,52 @@
         },
 
         // ---- Helpers / actions ----
+        normalize(value) {
+            return (value || '').toString()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        },
+        startClientSearch() {
+            // Reopen with a clean query so a different client can be typed.
+            this.clientQuery = '';
+            this.clientOpen = true;
+            this.clientHighlight = 0;
+        },
+        selectClient(client) {
+            this.clientId = client.id;
+            this.clientQuery = '';
+            this.clientOpen = false;
+            this.clientHighlight = 0;
+        },
+        clearClient() {
+            this.clientId = '';
+            this.clientQuery = '';
+            this.clientOpen = false;
+            this.clientHighlight = 0;
+            this.$nextTick(() => this.$refs.clientSearch?.focus());
+        },
+        moveClientHighlight(direction) {
+            if (!this.clientOpen) {
+                this.clientOpen = true;
+                this.clientHighlight = 0;
+                return;
+            }
+
+            const count = this.filteredClients.length;
+            if (count === 0) return;
+
+            this.clientHighlight = (this.clientHighlight + direction + count) % count;
+        },
+        chooseHighlightedClient() {
+            if (!this.clientOpen) {
+                this.clientOpen = true;
+                return;
+            }
+
+            const client = this.filteredClients[this.clientHighlight];
+            if (client) this.selectClient(client);
+        },
         r2(n) {
             return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
         },
@@ -428,6 +539,12 @@
             else form.submit();
         },
         handleGlobalKey(event) {
+            // First Escape closes the client results instead of abandoning the sale.
+            if (event.key === 'Escape' && this.clientOpen) {
+                event.preventDefault();
+                this.clientOpen = false;
+                return;
+            }
             // Escape aborts the ticket and returns to the sales list (same as Cancelar).
             if (event.key === 'Escape') {
                 event.preventDefault();

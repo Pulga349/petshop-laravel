@@ -68,7 +68,7 @@
                     <td>#VTA-{{ str_pad($sale->id, 5, '0', STR_PAD_LEFT) }}</td>
                     <td>{{ $sale->client->name ?? 'Consumidor Final' }}</td>
                     <td>{{ \Carbon\Carbon::parse($sale->date)->format('d/m/Y H:i') }}</td>
-                    <td>{{ ucfirst($sale->payment_method ?? '—') }}</td>
+                    <td>{{ config('payment_methods')[$sale->payment_method] ?? ($sale->payment_method ? ucfirst($sale->payment_method) : '—') }}</td>
                     <td class="right">${{ number_format($sale->total ?? 0, 2) }}</td>
                 </tr>
             @empty

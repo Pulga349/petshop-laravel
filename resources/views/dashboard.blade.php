@@ -7,7 +7,7 @@
     $purchasesVariation = $kpiComparisons['purchases'] ?? 0;
     $profitVariation = $kpiComparisons['profit'] ?? 0;
     $trend = static function (float|int $variation): string {
-        return $variation > 0 ? 'up' : ($variation < 0 ? 'down' : 'flat');
+        return $variation > 0 ? 'al alza' : ($variation < 0 ? 'a la baja' : 'estable');
     };
 @endphp
 
@@ -24,15 +24,21 @@
         <div class="mb-3 flex items-center justify-between">
             <div>
                 <h2 id="kpi-heading" class="text-lg font-semibold text-white">Resumen del periodo</h2>
-                <p class="text-sm text-neutral-400">Comparado con el mes anterior</p>
+                <p class="text-sm text-neutral-400">
+                    @if($usingFallbackPeriod)
+                        Último mes con movimiento · comparado con el mes anterior
+                    @else
+                        Comparado con el mes anterior
+                    @endif
+                </p>
             </div>
-            <span class="hidden text-xs text-neutral-400 sm:inline">{{ now()->translatedFormat('F Y') }}</span>
+            <span class="hidden text-xs text-neutral-400 sm:inline">{{ $periodLabel }}</span>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach([
                 ['label' => 'Ventas del mes', 'value' => '$'.number_format($salesThisMonth, 2), 'variation' => $salesVariation, 'key' => 'sales', 'icon' => 'bi-cash-stack', 'data' => $salesData],
                 ['label' => 'Compras del mes', 'value' => '$'.number_format($purchasesThisMonth, 2), 'variation' => $purchasesVariation, 'key' => 'purchases', 'icon' => 'bi-cart-check', 'data' => $purchasesData],
-                ['label' => 'Utilidad del mes', 'value' => '$'.number_format($profitThisMonth, 2), 'variation' => $profitVariation, 'key' => 'profit', 'icon' => 'bi-graph-up-arrow', 'data' => $salesData],
+                ['label' => 'Utilidad del mes', 'value' => '$'.number_format($profitThisMonth, 2), 'variation' => $profitVariation, 'key' => 'profit', 'icon' => 'bi-graph-up-arrow', 'data' => $profitData],
             ] as $kpi)
                 <article class="surface p-5">
                     <div class="flex items-start justify-between gap-3">
@@ -47,9 +53,10 @@
                             <i class="bi bi-arrow-{{ $kpi['variation'] >= 0 ? 'up' : 'down' }}-short {{ $kpi['variation'] >= 0 ? 'text-success' : 'text-danger' }}" aria-hidden="true"></i>{{ abs($kpi['variation']) }}%
                         </span>
                         <span class="text-xs text-neutral-400">vs. mes anterior</span>
+                        @php $sparkMax = max(array_map('abs', $kpi['data'])) ?: 1; @endphp
                         <span class="flex items-end gap-0.5" aria-label="Tendencia {{ $trend($kpi['variation']) }}">
                             @foreach(array_slice($kpi['data'], -6) as $point)
-                                <span class="w-1.5 bg-neutral-400" style="height: {{ max(4, min(22, ((float) $point / max((float) max($kpi['data']), 1)) * 22)) }}px"></span>
+                                <span class="w-1.5 {{ (float) $point < 0 ? 'bg-danger' : 'bg-neutral-400' }}" style="height: {{ max(4, min(22, (abs((float) $point) / $sparkMax) * 22)) }}px"></span>
                             @endforeach
                         </span>
                     </div>

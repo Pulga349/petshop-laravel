@@ -167,4 +167,67 @@ class ProductControllerTest extends TestCase
         $products = $response->viewData('products');
         $this->assertSame(100, (int) $products->items()[1]->stock);
     }
+
+    public function test_low_stock_threshold_is_stored_on_create(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('products.store'), [
+            'name' => 'Threshold Product',
+            'sku' => 'THR-001',
+            'sale_price' => 100.00,
+            'purchase_price' => 50.00,
+            'initial_stock' => 20,
+            'supplier_id' => $this->supplier->id,
+            'low_stock_threshold' => 7,
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+        $this->assertSame(7, (int) Product::where('sku', 'THR-001')->firstOrFail()->low_stock_threshold);
+    }
+
+    public function test_low_stock_threshold_is_updated(): void
+    {
+        $product = Product::where('sku', 'SKU001')->firstOrFail();
+
+        $response = $this->actingAs($this->user)->put(route('products.update', $product), [
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'sale_price' => $product->sale_price,
+            'purchase_price' => $product->purchase_price,
+            'initial_stock' => $product->initial_stock,
+            'supplier_id' => $this->supplier->id,
+            'low_stock_threshold' => 12,
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+        $this->assertSame(12, (int) $product->fresh()->low_stock_threshold);
+    }
+
+    public function test_low_stock_threshold_defaults_to_zero_when_omitted(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('products.store'), [
+            'name' => 'No Threshold Product',
+            'sku' => 'THR-002',
+            'sale_price' => 100.00,
+            'purchase_price' => 50.00,
+            'supplier_id' => $this->supplier->id,
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+        $this->assertSame(0, (int) Product::where('sku', 'THR-002')->firstOrFail()->low_stock_threshold);
+    }
+
+    public function test_low_stock_threshold_rejects_negative_values(): void
+    {
+        $response = $this->actingAs($this->user)->post(route('products.store'), [
+            'name' => 'Negative Threshold',
+            'sku' => 'THR-003',
+            'sale_price' => 100.00,
+            'purchase_price' => 50.00,
+            'supplier_id' => $this->supplier->id,
+            'low_stock_threshold' => -1,
+        ]);
+
+        $response->assertSessionHasErrors('low_stock_threshold');
+        $this->assertNull(Product::where('sku', 'THR-003')->first());
+    }
 }

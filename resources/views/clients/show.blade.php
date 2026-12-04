@@ -22,7 +22,7 @@
                     <p class="text-lg text-white">{{ $client->name }}</p>
                 </div>
                 <div>
-                    <p class="text-sm text-neutral-400">Email</p>
+                    <p class="text-sm text-neutral-400">Correo</p>
                     <p class="text-lg text-white">{{ $client->email ?? '-' }}</p>
                 </div>
                 <div>

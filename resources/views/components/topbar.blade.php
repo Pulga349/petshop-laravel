@@ -9,7 +9,7 @@
             <div class="flex h-10 w-10 shrink-0 items-center justify-center border border-line bg-surface-raised text-accent">
                 @php
                     $icon = 'bi-grid-1x2';
-                    $title = 'Dashboard';
+                    $title = 'Inicio';
                     
                     if(request()->routeIs('products.*')) { $icon = 'bi-box-seam'; $title = 'Productos'; }
                     elseif(request()->routeIs('suppliers.*')) { $icon = 'bi-truck'; $title = 'Proveedores'; }
@@ -38,19 +38,11 @@
             </button>
         </form>
         
-        <button class="icon-button hidden sm:inline-flex" aria-label="Ayuda">
-            <i class="bi bi-question-circle text-xl"></i>
-        </button>
         @if(Auth::check() && Auth::user()->isAdmin())
         <a href="{{ route('settings.show') }}" class="icon-button hidden sm:inline-flex" aria-label="Configuración">
             <i class="bi bi-gear text-xl"></i>
         </a>
         @endif
-        <button class="icon-button relative" aria-label="Notificaciones">
-            <i class="bi bi-bell text-xl"></i>
-            <span class="absolute right-2 top-2 h-2 w-2 bg-danger" title="Notificaciones sin leer" aria-hidden="true"></span>
-        </button>
-
         <div class="mx-1 hidden h-8 w-px bg-line sm:block"></div>
 
         <a href="{{ route('profile.edit') }}" class="group flex items-center gap-2 pl-1" aria-label="Abrir perfil de {{ Auth::user()->name ?? 'Usuario' }}">

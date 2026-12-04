@@ -12,32 +12,50 @@ class PurchaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $suppliers = Supplier::all();
-        $products = Product::all();
+        // Reproducible demo data: every fresh seed produces the same numbers.
+        mt_srand(20261203);
 
-        // Create 40 purchases over the last 6 months
-        for ($i = 0; $i < 40; $i++) {
+        $suppliers = Supplier::with('products')->get();
+
+        // 55 compras repartidas en los últimos 4 meses, con más actividad en
+        // las últimas semanas (reposición de stock previa a la temporada).
+        for ($i = 0; $i < 55; $i++) {
             $supplier = $suppliers->random();
-            $date = now()->subDays(rand(1, 180));
-            
+
+            if ($supplier->products->isEmpty()) {
+                continue;
+            }
+
+            // Sesgo hacia fechas recientes.
+            $daysAgo = (int) floor(pow(mt_rand() / mt_getrandmax(), 1.3) * 125);
+            $date = now()->subDays($daysAgo)->setTime(random_int(8, 11), random_int(0, 59));
+
             $purchase = Purchase::create([
                 'supplier_id' => $supplier->id,
                 'date' => $date,
+                'total' => 0,
             ]);
 
-            // Add 3-8 products to each purchase
-            $selectedProducts = $products->random(rand(3, 8));
-            foreach ($selectedProducts as $product) {
-                $quantity = rand(5, 50);
-                $unitPrice = $product->purchase_price;
+            $lineItems = $supplier->products->random(random_int(1, min(5, $supplier->products->count())));
+            $total = 0;
+
+            foreach ($lineItems as $product) {
+                $quantity = random_int(5, 18);
+                $unitPrice = (float) $product->purchase_price;
+                $subtotal = round($quantity * $unitPrice, 2);
+                $total += $subtotal;
+
                 PurchaseDetail::create([
                     'purchase_id' => $purchase->id,
                     'product_id' => $product->id,
                     'quantity' => $quantity,
                     'unit_price' => $unitPrice,
-                    'subtotal' => $quantity * $unitPrice,
+                    'subtotal' => $subtotal,
                 ]);
             }
+
+            $purchase->update(['total' => round($total, 2)]);
+            $purchase->forceFill(['created_at' => $date, 'updated_at' => $date])->saveQuietly();
         }
     }
 }

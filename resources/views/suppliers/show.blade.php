@@ -30,7 +30,7 @@
                     <p class="text-lg text-white">{{ $supplier->category_name ?? '-' }}</p>
                 </div>
                 <div>
-                    <p class="text-sm text-neutral-400">Email</p>
+                    <p class="text-sm text-neutral-400">Correo</p>
                     <p class="text-lg text-white">{{ $supplier->email ?? '-' }}</p>
                 </div>
                 <div>

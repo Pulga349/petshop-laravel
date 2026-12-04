@@ -242,6 +242,24 @@ class DashboardTest extends TestCase
         $this->assertCount(12, $response->viewData('months'));
     }
 
+    public function test_dashboard_falls_back_to_latest_month_with_activity(): void
+    {
+        $lastMonth = now()->subMonth()->startOfMonth();
+
+        Sale::create([
+            'client_id' => $this->client->id,
+            'date' => $lastMonth->copy()->addDays(3),
+            'total' => 250.00,
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('dashboard'));
+
+        $response->assertStatus(200);
+        $this->assertTrue($response->viewData('usingFallbackPeriod'));
+        $this->assertSame(250.0, (float) $response->viewData('salesThisMonth'));
+        $this->assertSame(ucfirst($lastMonth->translatedFormat('F Y')), $response->viewData('periodLabel'));
+    }
+
     public function test_dashboard_kpis_stay_scoped_to_current_month_regardless_of_range(): void
     {
         Sale::create([

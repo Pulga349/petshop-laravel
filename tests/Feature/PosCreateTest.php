@@ -33,5 +33,9 @@ class PosCreateTest extends TestCase
         $response->assertSee('Más Vendidos');
         $response->assertSee('Catálogo rápido');
         $response->assertSee(route('sales.store'), false);
+        // Client picker is a dynamic combobox, not a long <select>.
+        $response->assertSee('name="client_id"', false);
+        $response->assertSee('Escribí nombre, correo o teléfono', false);
+        $response->assertDontSee('Seleccioná un cliente');
     }
 }

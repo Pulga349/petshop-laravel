@@ -16,7 +16,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Idempotencia en MySQL/MariaDB: migrate:fresh no elimina vistas ni
+        // triggers, así que se limpian antes de crearlos para poder re-ejecutar
+        // esta migración sobre una base que ya los tiene.
+        DB::unprepared('DROP VIEW IF EXISTS product_stock_summary');
+        DB::unprepared('DROP TRIGGER IF EXISTS trg_sale_details_after_insert');
+        DB::unprepared('DROP TRIGGER IF EXISTS trg_purchase_details_after_insert');
+
         // Tabla de auditoría de movimientos de stock.
+        Schema::dropIfExists('stock_movements');
         Schema::create('stock_movements', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->constrained()->onDelete('cascade');

@@ -53,7 +53,6 @@ class SupplierSeeder extends Seeder
                 'address' => $s['address'],
                 'category_id' => $categoryIds[$s['category_key']],
                 'category_type' => Category::class,
-                'category' => $s['category_key'],
                 'status' => $s['status'],
             ]);
         }

@@ -26,9 +26,10 @@ class DashboardController extends Controller
         //Total de clientes
         $totalClients = Client::count();
 
-        // Stock bajo usando scopeWithStock subquery (O(1))
+        // Stock bajo usando scopeWithStock subquery (O(1)). El umbral debe
+        // coincidir con la etiqueta "Stock bajo" del listado de productos (<= 10).
         $lowStockProducts = Product::withStock()
-            ->whereRaw('products.initial_stock + COALESCE((SELECT COALESCE(SUM(quantity), 0) FROM purchase_details WHERE purchase_details.product_id = products.id), 0) - COALESCE((SELECT COALESCE(SUM(quantity), 0) FROM sale_details WHERE sale_details.product_id = products.id), 0) <= 0')
+            ->whereRaw('products.initial_stock + COALESCE((SELECT COALESCE(SUM(quantity), 0) FROM purchase_details WHERE purchase_details.product_id = products.id), 0) - COALESCE((SELECT COALESCE(SUM(quantity), 0) FROM sale_details WHERE sale_details.product_id = products.id), 0) <= 10')
             ->count();
 
         // TOTALES GENERALES
@@ -43,31 +44,49 @@ class DashboardController extends Controller
         // Ganancia histórica
         $totalProfit = $totalSold - $totalSpent;
 
-        // VENTAS DEL MES ACTUAL
+        // VENTAS DEL PERIODO (mes actual o último mes con movimiento)
         // -----------------------------------------
-        $currentMonth = now()->month;
-        $currentYear = now()->year;
+        // Demo/legacy data often stops before the current month. Showing an
+        // all-zero summary is confusing, so fall back to the latest month that
+        // actually has sales or purchases and label the period accordingly.
+        $periodStart = now()->startOfMonth();
+        $periodEnd = $periodStart->copy()->endOfMonth();
+        $usingFallbackPeriod = false;
 
-        $salesThisMonth = Sale::whereMonth('date', $currentMonth)
-            ->whereYear('date', $currentYear)
-            ->sum('total');
-
-        // Compras del mes actual
-        $purchasesThisMonth = Purchase::whereMonth('date', $currentMonth)
-            ->whereYear('date', $currentYear)
+        $salesThisMonth = (float) Sale::whereBetween('date', [$periodStart, $periodEnd])->sum('total');
+        $purchasesThisMonth = (float) Purchase::whereBetween('date', [$periodStart, $periodEnd])
             ->join('purchase_details', 'purchases.id', '=', 'purchase_details.purchase_id')
             ->sum('purchase_details.subtotal');
 
-        // Ganancia del mes
+        if ($salesThisMonth === 0.0 && $purchasesThisMonth === 0.0) {
+            $latestActivity = collect([Sale::max('date'), Purchase::max('date')])
+                ->filter()
+                ->max();
+
+            if ($latestActivity !== null) {
+                $candidate = Carbon::parse($latestActivity)->startOfMonth();
+
+                if ($candidate->lt($periodStart)) {
+                    $periodStart = $candidate;
+                    $periodEnd = $candidate->copy()->endOfMonth();
+                    $usingFallbackPeriod = true;
+
+                    $salesThisMonth = (float) Sale::whereBetween('date', [$periodStart, $periodEnd])->sum('total');
+                    $purchasesThisMonth = (float) Purchase::whereBetween('date', [$periodStart, $periodEnd])
+                        ->join('purchase_details', 'purchases.id', '=', 'purchase_details.purchase_id')
+                        ->sum('purchase_details.subtotal');
+                }
+            }
+        }
+
+        // Ganancia del periodo
         $profitThisMonth = $salesThisMonth - $purchasesThisMonth;
 
         // Previous month comparison for the dashboard KPI cards.
-        $previousMonth = now()->subMonth();
-        $salesPreviousMonth = Sale::whereMonth('date', $previousMonth->month)
-            ->whereYear('date', $previousMonth->year)
-            ->sum('total');
-        $purchasesPreviousMonth = Purchase::whereMonth('date', $previousMonth->month)
-            ->whereYear('date', $previousMonth->year)
+        $previousMonth = $periodStart->copy()->subMonth();
+        $previousMonthEnd = $previousMonth->copy()->endOfMonth();
+        $salesPreviousMonth = (float) Sale::whereBetween('date', [$previousMonth, $previousMonthEnd])->sum('total');
+        $purchasesPreviousMonth = (float) Purchase::whereBetween('date', [$previousMonth, $previousMonthEnd])
             ->join('purchase_details', 'purchases.id', '=', 'purchase_details.purchase_id')
             ->sum('purchase_details.subtotal');
         $profitPreviousMonth = $salesPreviousMonth - $purchasesPreviousMonth;
@@ -118,6 +137,8 @@ class DashboardController extends Controller
             'salesPreviousMonth' => $salesPreviousMonth,
             'purchasesPreviousMonth' => $purchasesPreviousMonth,
             'profitPreviousMonth' => $profitPreviousMonth,
+            'periodLabel' => ucfirst($periodStart->copy()->translatedFormat('F Y')),
+            'usingFallbackPeriod' => $usingFallbackPeriod,
             'kpiComparisons' => $kpiComparisons,
             'recentSales' => $recentSales,
             'recentPurchases' => $recentPurchases,
@@ -126,6 +147,12 @@ class DashboardController extends Controller
             'months' => $chart['labels'],
             'salesData' => $chart['sales'],
             'purchasesData' => $chart['purchases'],
+            // Profit sparkline = monthly sales minus monthly purchases.
+            'profitData' => array_map(
+                static fn (float $sale, float $purchase): float => $sale - $purchase,
+                $chart['sales'],
+                $chart['purchases']
+            ),
         ]);
     }
 
@@ -191,8 +218,8 @@ class DashboardController extends Controller
 
         // Map monthly data to labels
         foreach ($monthKeys as $key) {
-            $sales[] = $monthlySales[$key]->total ?? 0;
-            $purchases[] = $monthlyPurchases[$key]->total ?? 0;
+            $sales[] = (float) ($monthlySales[$key]->total ?? 0);
+            $purchases[] = (float) ($monthlyPurchases[$key]->total ?? 0);
         }
 
         return [

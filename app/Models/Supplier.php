@@ -12,7 +12,7 @@ class Supplier extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'contact_person', 'category', 'category_id', 'category_type', 'logo', 'email', 'phone', 'address', 'status'];
+    protected $fillable = ['name', 'contact_person', 'category_id', 'category_type', 'logo', 'email', 'phone', 'address', 'status'];
 
     public function products(): HasMany { return $this->hasMany(Product::class); }
 

@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="mx-auto flex min-h-[calc(100vh-8rem)] items-start justify-center py-2">
+<div class="mx-auto flex items-start justify-center py-2" style="min-height: calc(100vh - 8rem - var(--dock-offset, 0rem));">
 
     <!-- Modal Container -->
     <div class="w-full max-w-6xl">
-        <div class="form-panel flex max-h-[calc(100vh-9rem)] flex-col">
+        <div class="form-panel flex flex-col" style="max-height: calc(100vh - 9rem - var(--dock-offset, 0rem));">
 
             <!-- Sticky Header with Close Button -->
             <div class="flex shrink-0 items-center justify-between border-b border-line p-6 pb-4">
@@ -29,7 +29,7 @@
                                 <select name="client_id" id="client_id" required class="field-control appearance-none">
                                     <option value="">Seleccionar cliente...</option>
                                     @foreach($clients as $client)
-                                        <option value="{{ $client->id }}" {{ old('client_id', $sale->client_id) == $client->id ? 'selected' : '' }}>{{ $client->name }}</option>
+                                        <option value="{{ $client->id }}" data-discount="{{ $discounts[strtolower($client->tier ?? 'Bronze')] ?? 0 }}" {{ old('client_id', $sale->client_id) == $client->id ? 'selected' : '' }}>{{ $client->name }} · {{ $client->tier ?? 'Bronze' }}</option>
                                     @endforeach
                                 </select>
                                 @error('client_id')<p class="field-error">{{ $message }}</p>@enderror
@@ -84,8 +84,8 @@
                                     </div>
                                 </div>
                             @endforeach
-                            @if($sale->details->isEmpty() || !old('items'))
-                                <div class="py-4 text-center text-sm italic text-neutral-400">No hay ítems. Agregue al menos uno.</div>
+                            @if($sale->details->isEmpty())
+                                <div class="js-empty-items py-4 text-center text-sm italic text-neutral-400">No hay ítems. Agregue al menos uno.</div>
                             @endif
                         </div>
 
@@ -97,9 +97,26 @@
 
                 <!-- Sticky Footer -->
                 <div class="form-actions">
-                    <div class="flex items-baseline gap-3 sm:mr-auto">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Ingreso Bruto</span>
-                        <span id="totalDisplay" class="font-mono text-3xl font-bold text-white">$0.00</span>
+                    <div class="sm:mr-auto">
+                        <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                            <span class="flex items-baseline gap-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Bruto</span>
+                                <span id="grossDisplay" class="font-mono text-sm font-semibold text-white">$0.00</span>
+                            </span>
+                            <span class="flex items-baseline gap-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Descuento <span id="discountPctDisplay" class="font-mono">0%</span></span>
+                                <span id="discountDisplay" class="font-mono text-sm font-semibold text-white">-$0.00</span>
+                            </span>
+                            <span class="flex items-baseline gap-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">IVA incluido</span>
+                                <span id="ivaDisplay" class="font-mono text-sm font-semibold text-white">$0.00</span>
+                            </span>
+                            <span class="flex items-baseline gap-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Total</span>
+                                <span id="totalDisplay" class="font-mono text-3xl font-bold text-white">$0.00</span>
+                            </span>
+                        </div>
+                        <p class="mt-1 text-xs text-neutral-400">Los precios ya incluyen IVA; el descuento se aplica según el nivel del cliente.</p>
                     </div>
 
                     <div class="flex w-full items-center gap-3 sm:w-auto">
@@ -154,11 +171,27 @@
         let itemCount = {{ $sale->details->count() }};
         const itemsContainer = document.getElementById('itemsContainer');
         const addItemBtn = document.getElementById('addItem');
+        const clientSelect = document.getElementById('client_id');
+        const grossDisplay = document.getElementById('grossDisplay');
+        const discountDisplay = document.getElementById('discountDisplay');
+        const discountPctDisplay = document.getElementById('discountPctDisplay');
+        const ivaDisplay = document.getElementById('ivaDisplay');
         const totalDisplay = document.getElementById('totalDisplay');
+        const ivaRate = {{ (float) $ivaRate }};
+
+        function money(value) {
+            return '$' + value.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        function selectedDiscountPct() {
+            const option = clientSelect.options[clientSelect.selectedIndex];
+            return option && option.value ? (parseFloat(option.dataset.discount) || 0) : 0;
+        }
 
         function addItem() {
             const template = document.getElementById('itemTemplate').innerHTML;
             const html = template.replace(/__INDEX__/g, itemCount);
+            itemsContainer.querySelector('.js-empty-items')?.remove();
             itemsContainer.insertAdjacentHTML('beforeend', html);
 
             const newRow = itemsContainer.lastElementChild;
@@ -194,23 +227,33 @@
         }
 
         function updateTotal() {
-            let total = 0;
+            let gross = 0;
             document.querySelectorAll('.item-row').forEach(row => {
                 const quantity = parseFloat(row.querySelector('.quantity-input').value) || 0;
                 const unitPrice = parseFloat(row.querySelector('.unit-price-input').value) || 0;
                 const subtotal = quantity * unitPrice;
-                row.querySelector('.subtotal-display').textContent = '$' + subtotal.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-                total += subtotal;
+                row.querySelector('.subtotal-display').textContent = money(subtotal);
+                gross += subtotal;
             });
-            totalDisplay.textContent = '$' + total.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+
+            // Mirrors SaleController::update: subtotal - tier discount, VAT included.
+            const discountPct = selectedDiscountPct();
+            const discount = Math.round(gross * discountPct / 100 * 100) / 100;
+            const total = Math.round((gross - discount) * 100) / 100;
+            const iva = ivaRate > 0 ? Math.round(total * ivaRate / (100 + ivaRate) * 100) / 100 : 0;
+
+            grossDisplay.textContent = money(gross);
+            discountPctDisplay.textContent = discountPct + '%';
+            discountDisplay.textContent = '-' + money(discount);
+            ivaDisplay.textContent = money(iva);
+            totalDisplay.textContent = money(total);
         }
 
         addItemBtn.addEventListener('click', addItem);
+        clientSelect.addEventListener('change', updateTotal);
 
         // Setup events on existing rows
         document.querySelectorAll('.item-row').forEach(setupRowEvents);
-        // Add first item by default if no existing items
-        if (itemCount === 0) addItem();
 
         // Initial total calculation
         updateTotal();

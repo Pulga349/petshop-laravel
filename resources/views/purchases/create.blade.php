@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="mx-auto flex min-h-[calc(100vh-8rem)] items-start justify-center py-2">
+<div class="mx-auto flex items-start justify-center py-2" style="min-height: calc(100vh - 8rem - var(--dock-offset, 0rem));">
 
     <!-- Modal Container -->
     <div class="w-full max-w-5xl">
-        <div class="form-panel flex max-h-[calc(100vh-9rem)] flex-col">
+        <div class="form-panel flex flex-col" style="max-height: calc(100vh - 9rem - var(--dock-offset, 0rem));">
 
             <!-- Sticky Header with Close Button -->
             <div class="flex shrink-0 items-center justify-between border-b border-line p-6 pb-4">
@@ -122,11 +122,36 @@
         let itemCount = 0;
         const itemsContainer = document.getElementById('itemsContainer');
         const addItemBtn = document.getElementById('addItem');
+        const supplierSelect = document.getElementById('supplier_id');
+        // Snapshot the full catalogue so the supplier filter can rebuild each select.
+        const templateSelect = document.getElementById('itemTemplate').content.querySelector('.product-select');
+        const productOptions = templateSelect
+            ? Array.from(templateSelect.options).map(option => option.cloneNode(true))
+            : [];
+
+        function applySupplierFilter(select) {
+            if (!productOptions.length) return;
+            const supplierId = supplierSelect.value;
+            const current = select.value;
+            select.innerHTML = '';
+            select.appendChild(productOptions[0].cloneNode(true));
+            productOptions.slice(1).forEach(option => {
+                if (!supplierId || option.dataset.supplier === supplierId) {
+                    select.appendChild(option.cloneNode(true));
+                }
+            });
+            select.value = current;
+        }
+
+        function applySupplierFilterToAll() {
+            itemsContainer.querySelectorAll('.product-select').forEach(applySupplierFilter);
+        }
 
         function addItem() {
             const template = document.getElementById('itemTemplate').innerHTML;
             const html = template.replace(/__INDEX__/g, itemCount);
             itemsContainer.insertAdjacentHTML('beforeend', html);
+            applySupplierFilter(itemsContainer.lastElementChild.querySelector('.product-select'));
             itemCount++;
         }
 
@@ -143,6 +168,7 @@
         }
 
         addItemBtn.addEventListener('click', addItem);
+        supplierSelect.addEventListener('change', applySupplierFilterToAll);
 
         itemsContainer.addEventListener('input', function(e) {
             if (e.target.classList.contains('quantity-input') || e.target.classList.contains('unit-price-input')) {

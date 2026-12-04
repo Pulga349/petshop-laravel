@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.name', 'PetShop Pro') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,17 +20,20 @@
     </head>
     @php
         $navStyle = session('nav_style', config('ui.nav_style', 'dock'));
-        $hideNav = request()->routeIs('*.create') || request()->routeIs('*.edit');
+        // Space reserved for the fixed bottom dock so page content (including
+        // create/edit forms) never sits underneath it.
+        $dockOffset = $navStyle === 'dock' ? '7rem' : '0rem';
     @endphp
-    <body class="min-h-screen overflow-x-hidden font-sans antialiased {{ $navStyle === 'dock' && !$hideNav ? 'pb-24' : '' }}">
+    <body class="min-h-screen overflow-x-hidden font-sans antialiased {{ $navStyle === 'dock' ? 'pb-24' : '' }}"
+          style="--dock-offset: {{ $dockOffset }}">
         <div class="flex min-h-screen">
-            @if($navStyle === 'sidebar' && !$hideNav)
+            @if($navStyle === 'sidebar')
                 <!-- Sidebar -->
                 <x-sidebar />
             @endif
 
             <!-- Main Layout -->
-            <div id="main-layout" class="flex min-w-0 flex-1 flex-col transition-all duration-300 ease-in-out {{ $navStyle === 'sidebar' && !$hideNav ? 'md:ml-64' : '' }}">
+            <div id="main-layout" class="flex min-w-0 flex-1 flex-col transition-all duration-300 ease-in-out {{ $navStyle === 'sidebar' ? 'md:ml-64' : '' }}">
                 <!-- Topbar -->
                 <x-topbar />
 
@@ -49,7 +52,7 @@
             </div>
         </div>
         
-        @if($navStyle === 'dock' && !$hideNav)
+        @if($navStyle === 'dock')
             <x-navigation-dock />
         @endif
 

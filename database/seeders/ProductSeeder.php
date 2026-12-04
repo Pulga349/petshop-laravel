@@ -22,63 +22,63 @@ class ProductSeeder extends Seeder
             $categoryIds[$name] = $cat->id;
         }
 
-        $suppliers = Supplier::all();
-
         $products = [
-            // --- Alimentos ---
-            ['name' => 'Premium Grain-Free Salmon', 'sku' => 'DG-SL-001', 'category_key' => 'Alimento', 'description' => 'High-protein salmon formula for adult dogs.', 'purchase_price' => 32.50, 'sale_price' => 54.99, 'supplier_name' => 'Royal Canine Global'],
-            ['name' => 'Puppy Formula Chicken & Rice', 'sku' => 'DG-CH-002', 'category_key' => 'Alimento', 'description' => 'Complete nutrition for growing puppies.', 'purchase_price' => 28.00, 'sale_price' => 48.00, 'supplier_name' => 'Royal Canine Global'],
-            ['name' => 'Senior Dog Light Formula', 'sku' => 'DG-SE-003', 'category_key' => 'Alimento', 'description' => 'Low-calorie formula for senior dogs.', 'purchase_price' => 30.00, 'sale_price' => 52.00, 'supplier_name' => 'Royal Canine Global'],
-            ['name' => 'Cat Indoor Formula', 'sku' => 'CT-IN-010', 'category_key' => 'Alimento', 'description' => 'Hairball control formula for indoor cats.', 'purchase_price' => 25.00, 'sale_price' => 42.00, 'supplier_name' => 'PetFood Argentina'],
-            ['name' => 'Cat Kitten Growth', 'sku' => 'CT-KT-011', 'category_key' => 'Alimento', 'description' => 'High-energy formula for kittens.', 'purchase_price' => 27.00, 'sale_price' => 45.00, 'supplier_name' => 'PetFood Argentina'],
-            ['name' => 'Organic Freeze-Dried Liver', 'sku' => 'TR-OR-088', 'category_key' => 'Alimento', 'description' => '100% natural organic beef liver treats.', 'purchase_price' => 18.00, 'sale_price' => 32.50, 'supplier_name' => 'Veterinaria del Litoral'],
-            ['name' => 'Dental Sticks Medium', 'sku' => 'TR-DN-089', 'category_key' => 'Alimento', 'description' => 'Dental health treats for medium dogs.', 'purchase_price' => 8.00, 'sale_price' => 15.00, 'supplier_name' => 'Natural Pet Treats'],
-            ['name' => 'Grain-Free Turkey Recipe', 'sku' => 'DG-TK-004', 'category_key' => 'Alimento', 'description' => 'Turkey-based formula with sweet potato.', 'purchase_price' => 35.00, 'sale_price' => 59.99, 'supplier_name' => 'BioPet Nutrition'],
-            ['name' => 'Fish & Vegetable Mix', 'sku' => 'DG-FV-005', 'category_key' => 'Alimento', 'description' => 'Balanced fish and vegetable formula.', 'purchase_price' => 29.00, 'sale_price' => 49.00, 'supplier_name' => 'Mascotas del Sur'],
+            // --- Alimento ---
+            ['name' => 'Salmón Premium Sin Granos', 'sku' => 'DG-SL-001', 'category_key' => 'Alimento', 'description' => 'Fórmula rica en proteína de salmón para perros adultos.', 'purchase_price' => 32.50, 'sale_price' => 54.99, 'supplier_name' => 'Royal Canine Global'],
+            ['name' => 'Fórmula Cachorro Pollo y Arroz', 'sku' => 'DG-CH-002', 'category_key' => 'Alimento', 'description' => 'Nutrición completa para cachorros en crecimiento.', 'purchase_price' => 28.00, 'sale_price' => 48.00, 'supplier_name' => 'Royal Canine Global'],
+            ['name' => 'Fórmula Senior Light', 'sku' => 'DG-SE-003', 'category_key' => 'Alimento', 'description' => 'Baja en calorías para perros mayores con poca actividad.', 'purchase_price' => 30.00, 'sale_price' => 52.00, 'supplier_name' => 'Royal Canine Global'],
+            ['name' => 'Alimento Indoor para Gatos', 'sku' => 'CT-IN-010', 'category_key' => 'Alimento', 'description' => 'Controla las bolas de pelo en gatos de interior.', 'purchase_price' => 25.00, 'sale_price' => 42.00, 'supplier_name' => 'PetFood Argentina'],
+            ['name' => 'Crecimiento Gatito', 'sku' => 'CT-KT-011', 'category_key' => 'Alimento', 'description' => 'Fórmula de alta energía para gatitos.', 'purchase_price' => 27.00, 'sale_price' => 45.00, 'supplier_name' => 'PetFood Argentina'],
+            ['name' => 'Hígado Liofilizado Orgánico', 'sku' => 'TR-OR-088', 'category_key' => 'Alimento', 'description' => 'Premios de hígado vacuno 100% natural.', 'purchase_price' => 18.00, 'sale_price' => 32.50, 'supplier_name' => 'Veterinaria del Litoral'],
+            ['name' => 'Snacks Dentales Medianos', 'sku' => 'TR-DN-089', 'category_key' => 'Alimento', 'description' => 'Premios masticables para la higiene dental.', 'purchase_price' => 8.00, 'sale_price' => 15.00, 'supplier_name' => 'Natural Pet Treats'],
+            ['name' => 'Pavo Sin Granos', 'sku' => 'DG-TK-004', 'category_key' => 'Alimento', 'description' => 'Fórmula de pavo con batata para digestión sensible.', 'purchase_price' => 35.00, 'sale_price' => 59.99, 'supplier_name' => 'BioPet Nutrition'],
+            ['name' => 'Mix Pescado y Verduras', 'sku' => 'DG-FV-005', 'category_key' => 'Alimento', 'description' => 'Balanceado de pescado y vegetales para perros activos.', 'purchase_price' => 29.00, 'sale_price' => 49.00, 'supplier_name' => 'Mascotas del Sur'],
+            ['name' => 'Aceite de Pescado Omega-3', 'sku' => 'HL-OM-009', 'category_key' => 'Alimento', 'description' => 'Aceite puro de pescado para piel y pelaje.', 'purchase_price' => 22.00, 'sale_price' => 42.00, 'supplier_name' => 'Nordic Fish Oils'],
+            ['name' => 'Suplemento Articulaciones', 'sku' => 'HL-HJ-010', 'category_key' => 'Alimento', 'description' => 'Condroitina y glucosamina para movilidad.', 'purchase_price' => 19.00, 'sale_price' => 36.00, 'supplier_name' => 'VetPharma International'],
+            ['name' => 'Probiótico Digestivo', 'sku' => 'HL-PR-011', 'category_key' => 'Alimento', 'description' => 'Probiótico diario para la salud digestiva.', 'purchase_price' => 16.00, 'sale_price' => 30.00, 'supplier_name' => 'Farmavet Express'],
+            ['name' => 'Premios Calmantes', 'sku' => 'HL-CM-012', 'category_key' => 'Alimento', 'description' => 'Snacks naturales para momentos de ansiedad.', 'purchase_price' => 14.00, 'sale_price' => 26.00, 'supplier_name' => 'VetPharma International'],
+            ['name' => 'Snacks de Pollo Natural', 'sku' => 'TR-PL-090', 'category_key' => 'Alimento', 'description' => 'Tiras de pollo deshidratado sin conservantes.', 'purchase_price' => 9.00, 'sale_price' => 18.00, 'supplier_name' => 'Natural Pet Treats'],
 
             // --- Accesorios ---
-            ['name' => 'Ortho-Comfort Pet Bed', 'sku' => 'BD-OR-042', 'category_key' => 'Accesorios', 'description' => 'Memory foam orthopedic bed for large breeds.', 'purchase_price' => 45.00, 'sale_price' => 89.00, 'supplier_name' => 'Premium Pet Accessories'],
-            ['name' => 'Ultra-Reflective Safety Collar', 'sku' => 'CL-RF-012', 'category_key' => 'Accesorios', 'description' => 'High-visibility safety collar for night walks.', 'purchase_price' => 12.00, 'sale_price' => 24.99, 'supplier_name' => 'Premium Pet Accessories'],
-            ['name' => 'Adjustable Nylon Leash 6ft', 'sku' => 'LS-NY-020', 'category_key' => 'Accesorios', 'description' => 'Durable nylon leash with padded handle.', 'purchase_price' => 8.00, 'sale_price' => 16.50, 'supplier_name' => 'Collar & Correa Co.'],
-            ['name' => 'Stainless Steel Bowl Set', 'sku' => 'BW-SS-030', 'category_key' => 'Accesorios', 'description' => 'Non-slip stainless steel food and water bowls.', 'purchase_price' => 15.00, 'sale_price' => 28.00, 'supplier_name' => 'Premium Pet Accessories'],
-            ['name' => 'Deluxe Memory Foam Bed', 'sku' => 'BD-MF-043', 'category_key' => 'Accesorios', 'description' => 'Premium memory foam bed with washable cover.', 'purchase_price' => 55.00, 'sale_price' => 99.00, 'supplier_name' => 'CamaPet Deluxe'],
-            ['name' => 'Travel Carrier Bag', 'sku' => 'TC-BG-050', 'category_key' => 'Accesorios', 'description' => 'Airline-approved pet carrier bag.', 'purchase_price' => 35.00, 'sale_price' => 65.00, 'supplier_name' => 'Accesorios Patagónicos'],
-            ['name' => 'Retractable Leash Pro', 'sku' => 'LS-RT-021', 'category_key' => 'Accesorios', 'description' => '16ft retractable leash with brake button.', 'purchase_price' => 18.00, 'sale_price' => 34.99, 'supplier_name' => 'DogWalk Essentials'],
+            ['name' => 'Cama Ortopédica Confort', 'sku' => 'BD-OR-042', 'category_key' => 'Accesorios', 'description' => 'Espuma viscoelástica para razas grandes.', 'purchase_price' => 45.00, 'sale_price' => 89.00, 'supplier_name' => 'Premium Pet Accessories'],
+            ['name' => 'Collar Reflectivo de Seguridad', 'sku' => 'CL-RF-012', 'category_key' => 'Accesorios', 'description' => 'Alta visibilidad para paseos nocturnos.', 'purchase_price' => 12.00, 'sale_price' => 24.99, 'supplier_name' => 'Premium Pet Accessories'],
+            ['name' => 'Correa de Nylon Ajustable 1.8m', 'sku' => 'LS-NY-020', 'category_key' => 'Accesorios', 'description' => 'Correa resistente con mango acolchado.', 'purchase_price' => 8.00, 'sale_price' => 16.50, 'supplier_name' => 'Collar & Correa Co.'],
+            ['name' => 'Set de Comederos de Acero', 'sku' => 'BW-SS-030', 'category_key' => 'Accesorios', 'description' => 'Comederos antideslizantes de acero inoxidable.', 'purchase_price' => 15.00, 'sale_price' => 28.00, 'supplier_name' => 'Premium Pet Accessories'],
+            ['name' => 'Cama Deluxe Espuma Viscoelástica', 'sku' => 'BD-MF-043', 'category_key' => 'Accesorios', 'description' => 'Cama premium con funda desmontable y lavable.', 'purchase_price' => 55.00, 'sale_price' => 99.00, 'supplier_name' => 'CamaPet Deluxe'],
+            ['name' => 'Bolso Transportador de Viaje', 'sku' => 'TC-BG-050', 'category_key' => 'Accesorios', 'description' => 'Aprobado por aerolíneas para viajar con tu mascota.', 'purchase_price' => 35.00, 'sale_price' => 65.00, 'supplier_name' => 'Accesorios Patagónicos'],
+            ['name' => 'Correa Retráctil Pro 5m', 'sku' => 'LS-RT-021', 'category_key' => 'Accesorios', 'description' => 'Correa retráctil con freno y bloqueo.', 'purchase_price' => 18.00, 'sale_price' => 34.99, 'supplier_name' => 'DogWalk Essentials'],
+            ['name' => 'Arnés Antitirones', 'sku' => 'AR-AT-051', 'category_key' => 'Accesorios', 'description' => 'Arnés acolchado que evita tirones del cuello.', 'purchase_price' => 16.00, 'sale_price' => 32.00, 'supplier_name' => 'Accesorios Patagónicos'],
 
             // --- Higiene ---
-            ['name' => 'Advanced Dental Care Kit', 'sku' => 'HY-DN-005', 'category_key' => 'Higiene', 'description' => 'Professional grade dental hygiene kit for pets.', 'purchase_price' => 15.40, 'sale_price' => 29.99, 'supplier_name' => 'Higiene & Salud Pro'],
-            ['name' => 'Hypoallergenic Shampoo 500ml', 'sku' => 'HY-SH-021', 'category_key' => 'Higiene', 'description' => 'Gentle formula for sensitive skin.', 'purchase_price' => 8.50, 'sale_price' => 18.00, 'supplier_name' => 'Higiene & Salud Pro'],
-            ['name' => 'Pet Wipes Pack 100', 'sku' => 'HY-WP-022', 'category_key' => 'Higiene', 'description' => 'Alcohol-free cleansing wipes for daily use.', 'purchase_price' => 5.00, 'sale_price' => 12.00, 'supplier_name' => 'Grooming Pro Supplies'],
-            ['name' => 'Flea & Tick Shampoo', 'sku' => 'HY-FT-023', 'category_key' => 'Higiene', 'description' => 'Natural flea and tick repellent shampoo.', 'purchase_price' => 10.00, 'sale_price' => 22.00, 'supplier_name' => 'PetClean Solutions'],
-            ['name' => 'Ear Cleaning Solution', 'sku' => 'HY-EC-024', 'category_key' => 'Higiene', 'description' => 'Veterinarian recommended ear cleaning formula.', 'purchase_price' => 7.50, 'sale_price' => 16.00, 'supplier_name' => 'Grooming Pro Supplies'],
-            ['name' => 'Deodorizing Spray', 'sku' => 'HY-DS-025', 'category_key' => 'Higiene', 'description' => 'Long-lasting deodorizing spray for pets.', 'purchase_price' => 6.00, 'sale_price' => 14.00, 'supplier_name' => 'PetClean Solutions'],
-
-            // --- Salud ---
-            ['name' => 'Nordic Omega-3 Fish Oil', 'sku' => 'HL-OM-009', 'category_key' => 'Alimento', 'description' => 'Pure arctic fish oil for coat health.', 'purchase_price' => 22.00, 'sale_price' => 42.00, 'supplier_name' => 'Nordic Fish Oils'],
-            ['name' => 'Hip & Joint Supplement', 'sku' => 'HL-HJ-010', 'category_key' => 'Alimento', 'description' => 'Glucosamine chondroitin supplement for joints.', 'purchase_price' => 19.00, 'sale_price' => 36.00, 'supplier_name' => 'VetPharma International'],
-            ['name' => 'Probiotic Digestive Support', 'sku' => 'HL-PR-011', 'category_key' => 'Alimento', 'description' => 'Daily probiotic for digestive health.', 'purchase_price' => 16.00, 'sale_price' => 30.00, 'supplier_name' => 'Farmavet Express'],
-            ['name' => 'Calming Soft Chews', 'sku' => 'HL-CM-012', 'category_key' => 'Alimento', 'description' => 'Natural calming treats for anxiety.', 'purchase_price' => 14.00, 'sale_price' => 26.00, 'supplier_name' => 'VetPharma International'],
+            ['name' => 'Kit de Higiene Dental', 'sku' => 'HY-DN-005', 'category_key' => 'Higiene', 'description' => 'Kit profesional de cepillo y pasta dental.', 'purchase_price' => 15.40, 'sale_price' => 29.99, 'supplier_name' => 'Higiene & Salud Pro'],
+            ['name' => 'Shampoo Hipoalergénico 500ml', 'sku' => 'HY-SH-021', 'category_key' => 'Higiene', 'description' => 'Fórmula suave para pieles sensibles.', 'purchase_price' => 8.50, 'sale_price' => 18.00, 'supplier_name' => 'Higiene & Salud Pro'],
+            ['name' => 'Toallitas Húmedas x100', 'sku' => 'HY-WP-022', 'category_key' => 'Higiene', 'description' => 'Toallitas sin alcohol para uso diario.', 'purchase_price' => 5.00, 'sale_price' => 12.00, 'supplier_name' => 'Grooming Pro Supplies'],
+            ['name' => 'Shampoo Antipulgas y Garrapatas', 'sku' => 'HY-FT-023', 'category_key' => 'Higiene', 'description' => 'Repelente natural de pulgas y garrapatas.', 'purchase_price' => 10.00, 'sale_price' => 22.00, 'supplier_name' => 'PetClean Solutions'],
+            ['name' => 'Solución Limpiadora de Oídos', 'sku' => 'HY-EC-024', 'category_key' => 'Higiene', 'description' => 'Fórmula recomendada por veterinarios.', 'purchase_price' => 7.50, 'sale_price' => 16.00, 'supplier_name' => 'Grooming Pro Supplies'],
+            ['name' => 'Spray Desodorizante', 'sku' => 'HY-DS-025', 'category_key' => 'Higiene', 'description' => 'Neutraliza olores por largas horas.', 'purchase_price' => 6.00, 'sale_price' => 14.00, 'supplier_name' => 'PetClean Solutions'],
+            ['name' => 'Cepillo Deslanador', 'sku' => 'HY-CD-026', 'category_key' => 'Higiene', 'description' => 'Remueve el pelo suelto sin dañar la piel.', 'purchase_price' => 9.00, 'sale_price' => 19.99, 'supplier_name' => 'Grooming Pro Supplies'],
+            ['name' => 'Arena Sanitaria Aglomerante 10kg', 'sku' => 'HY-AR-027', 'category_key' => 'Higiene', 'description' => 'Aglomerante de alta absorción con control de olores.', 'purchase_price' => 7.00, 'sale_price' => 14.50, 'supplier_name' => 'PetClean Solutions'],
 
             // --- Juguetes ---
-            ['name' => 'Rubber Chew Ball Large', 'sku' => 'JG-RB-060', 'category_key' => 'Otros', 'description' => 'Durable rubber ball for aggressive chewers.', 'purchase_price' => 7.00, 'sale_price' => 15.00, 'supplier_name' => 'JuguetePet SA'],
-            ['name' => 'Rope Tug Toy', 'sku' => 'JG-RT-061', 'category_key' => 'Otros', 'description' => 'Multi-strand cotton rope tug toy.', 'purchase_price' => 5.00, 'sale_price' => 11.00, 'supplier_name' => 'JuguetePet SA'],
-            ['name' => 'Interactive Treat Dispenser', 'sku' => 'JG-TD-062', 'category_key' => 'Otros', 'description' => 'Puzzle toy that dispenses treats.', 'purchase_price' => 12.00, 'sale_price' => 24.00, 'supplier_name' => 'JuguetePet SA'],
-            ['name' => 'Squeaky Plush Duck', 'sku' => 'JG-PL-063', 'category_key' => 'Otros', 'description' => 'Soft plush toy with built-in squeaker.', 'purchase_price' => 6.00, 'sale_price' => 13.50, 'supplier_name' => 'JuguetePet SA'],
-            ['name' => 'Frisbee Dog Toy', 'sku' => 'JG-FR-064', 'category_key' => 'Otros', 'description' => 'Floating frisbee for outdoor play.', 'purchase_price' => 8.00, 'sale_price' => 17.00, 'supplier_name' => 'JuguetePet SA'],
+            ['name' => 'Pelota de Goma Resistente', 'sku' => 'JG-RB-060', 'category_key' => 'Otros', 'description' => 'Goma duradera para mordedores fuertes.', 'purchase_price' => 7.00, 'sale_price' => 15.00, 'supplier_name' => 'JuguetePet SA'],
+            ['name' => 'Juguete de Soga', 'sku' => 'JG-RT-061', 'category_key' => 'Otros', 'description' => 'Soga de algodón trenzada para tirar.', 'purchase_price' => 5.00, 'sale_price' => 11.00, 'supplier_name' => 'JuguetePet SA'],
+            ['name' => 'Dispensador Interactivo de Premios', 'sku' => 'JG-TD-062', 'category_key' => 'Otros', 'description' => 'Juguete rompecabezas que libera premios.', 'purchase_price' => 12.00, 'sale_price' => 24.00, 'supplier_name' => 'JuguetePet SA'],
+            ['name' => 'Pato de Peluche con Sonido', 'sku' => 'JG-PL-063', 'category_key' => 'Otros', 'description' => 'Peluche suave con chirrido incorporado.', 'purchase_price' => 6.00, 'sale_price' => 13.50, 'supplier_name' => 'JuguetePet SA'],
+            ['name' => 'Frisbee Flotante', 'sku' => 'JG-FR-064', 'category_key' => 'Otros', 'description' => 'Disco flotante para jugar al aire libre.', 'purchase_price' => 8.00, 'sale_price' => 17.00, 'supplier_name' => 'JuguetePet SA'],
 
             // --- Acuarios ---
-            ['name' => 'Aquarium Filter 20L', 'sku' => 'AQ-FL-070', 'category_key' => 'Otros', 'description' => 'Hang-on-back filter for 20L aquariums.', 'purchase_price' => 25.00, 'sale_price' => 45.00, 'supplier_name' => 'AquaPet Supply'],
-            ['name' => 'LED Aquarium Light', 'sku' => 'AQ-LT-071', 'category_key' => 'Otros', 'description' => 'Full spectrum LED light for planted tanks.', 'purchase_price' => 30.00, 'sale_price' => 55.00, 'supplier_name' => 'AquaPet Supply'],
-            ['name' => 'Fish Food Flakes Premium', 'sku' => 'AQ-FF-072', 'category_key' => 'Otros', 'description' => 'Nutrient-rich flakes for tropical fish.', 'purchase_price' => 4.00, 'sale_price' => 9.00, 'supplier_name' => 'AquaPet Supply'],
+            ['name' => 'Filtro para Acuario 20L', 'sku' => 'AQ-FL-070', 'category_key' => 'Otros', 'description' => 'Filtro colgante para acuarios de 20 litros.', 'purchase_price' => 25.00, 'sale_price' => 45.00, 'supplier_name' => 'AquaPet Supply'],
+            ['name' => 'Lámpara LED para Acuario', 'sku' => 'AQ-LT-071', 'category_key' => 'Otros', 'description' => 'Luz LED de espectro completo para plantas.', 'purchase_price' => 30.00, 'sale_price' => 55.00, 'supplier_name' => 'AquaPet Supply'],
+            ['name' => 'Alimento en Escamas para Peces', 'sku' => 'AQ-FF-072', 'category_key' => 'Otros', 'description' => 'Escamas nutritivas para peces tropicales.', 'purchase_price' => 4.00, 'sale_price' => 9.00, 'supplier_name' => 'AquaPet Supply'],
 
             // --- Exóticos ---
-            ['name' => 'Hamster Wheel Silent', 'sku' => 'EX-HW-080', 'category_key' => 'Otros', 'description' => 'Silent running wheel for small rodents.', 'purchase_price' => 10.00, 'sale_price' => 20.00, 'supplier_name' => 'Exotic Pets World'],
-            ['name' => 'Reptile Heat Lamp 100W', 'sku' => 'EX-HL-081', 'category_key' => 'Otros', 'description' => 'Basking heat lamp for reptile enclosures.', 'purchase_price' => 18.00, 'sale_price' => 35.00, 'supplier_name' => 'Exotic Pets World'],
-            ['name' => 'Bird Seed Mix Premium', 'sku' => 'EX-BS-082', 'category_key' => 'Otros', 'description' => 'Premium seed mix for small birds.', 'purchase_price' => 6.00, 'sale_price' => 13.00, 'supplier_name' => 'Exotic Pets World'],
+            ['name' => 'Rueda Silenciosa para Hámster', 'sku' => 'EX-HW-080', 'category_key' => 'Otros', 'description' => 'Rueda de giro silencioso para roedores.', 'purchase_price' => 10.00, 'sale_price' => 20.00, 'supplier_name' => 'Exotic Pets World'],
+            ['name' => 'Lámpara Térmica para Reptiles 100W', 'sku' => 'EX-HL-081', 'category_key' => 'Otros', 'description' => 'Lámpara de calor para terrarios.', 'purchase_price' => 18.00, 'sale_price' => 35.00, 'supplier_name' => 'Exotic Pets World'],
+            ['name' => 'Mezcla de Semillas para Aves', 'sku' => 'EX-BS-082', 'category_key' => 'Otros', 'description' => 'Mezcla premium para aves pequeñas.', 'purchase_price' => 6.00, 'sale_price' => 13.00, 'supplier_name' => 'Exotic Pets World'],
         ];
 
         foreach ($products as $pData) {
-            $supplier = Supplier::where('name', $pData['supplier_name'])->first() ?? $suppliers->random();
+            $supplier = Supplier::where('name', $pData['supplier_name'])->firstOrFail();
             $categoryId = $categoryIds[$pData['category_key']] ?? $categoryIds['Otros'];
 
             Product::create([
@@ -89,6 +89,9 @@ class ProductSeeder extends Seeder
                 'description' => $pData['description'],
                 'purchase_price' => $pData['purchase_price'],
                 'sale_price' => $pData['sale_price'],
+                // The opening stock is set at the end of the demo seed so the
+                // final stock matches purchases and sales.
+                'initial_stock' => 0,
                 'supplier_id' => $supplier->id,
             ]);
         }

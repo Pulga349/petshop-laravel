@@ -32,15 +32,16 @@ class ShowViewTest extends TestCase
             'role' => User::ROLE_ADMIN,
         ]);
 
+        $category = Category::create(['name' => 'Alimento']);
+
         $this->supplier = Supplier::create([
             'name' => 'Show Supplier',
             'email' => 'show@supplier.com',
             'phone' => '1234567890',
             'address' => 'Show Address',
-            'category' => 'Alimento',
+            'category_id' => $category->id,
+            'category_type' => Category::class,
         ]);
-
-        $category = Category::create(['name' => 'Alimento']);
 
         $this->product = Product::create([
             'name' => 'Show Product',

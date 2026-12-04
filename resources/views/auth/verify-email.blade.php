@@ -1,11 +1,11 @@
 <x-guest-layout>
     <div class="mb-4 text-sm text-neutral-400">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+        ¡Gracias por registrarte! Antes de empezar, verificá tu correo electrónico haciendo clic en el enlace que te enviamos. Si no lo recibiste, podemos enviarte otro.
     </div>
 
     @if (session('status') == 'verification-link-sent')
         <div class="mb-4 border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-white">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+            Se envió un nuevo enlace de verificación al correo que usaste al registrarte.
         </div>
     @endif
 
@@ -15,7 +15,7 @@
 
             <div>
                 <x-primary-button>
-                    {{ __('Resend Verification Email') }}
+                    Reenviar verificación
                 </x-primary-button>
             </div>
         </form>
@@ -24,7 +24,7 @@
             @csrf
 
             <button type="submit" class="underline text-sm text-white hover:text-neutral-300">
-                {{ __('Log Out') }}
+                Cerrar sesión
             </button>
         </form>
     </div>

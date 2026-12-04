@@ -119,7 +119,11 @@ class SaleController extends Controller
         $sale->load(['client', 'details.product']);
         $clients = Client::all();
         $products = Product::with('supplier')->get();
-        return view('sales.edit', compact('sale', 'clients', 'products'));
+        $ivaRate = (float) Setting::get('iva_rate', 21);
+        $discounts = collect(['bronze', 'silver', 'gold', 'platinum'])
+            ->mapWithKeys(fn ($tier) => [$tier => (float) Setting::get('discount_' . $tier, 0)])
+            ->all();
+        return view('sales.edit', compact('sale', 'clients', 'products', 'ivaRate', 'discounts'));
     }
 
     public function update(UpdateSaleRequest $request, Sale $sale): RedirectResponse

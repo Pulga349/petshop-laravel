@@ -105,6 +105,11 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        if ($product->saleDetails()->exists() || $product->purchaseDetails()->exists()) {
+            return redirect()->route('products.index')
+                ->with('error', 'No se puede eliminar: el producto tiene movimientos de compras o ventas.');
+        }
+
         if ($product->image) {
             Storage::disk('public')->delete($product->image);
         }

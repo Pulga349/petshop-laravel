@@ -40,5 +40,8 @@ class DatabaseSeeder extends Seeder
 
         // 7. Sales (needs clients + products)
         $this->call(SaleSeeder::class);
+
+        // 8. Opening stock, normalized after purchases and sales exist.
+        $this->call(StockSeeder::class);
     }
 }

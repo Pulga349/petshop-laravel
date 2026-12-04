@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="mx-auto flex min-h-[calc(100vh-8rem)] items-start justify-center py-2">
+<div class="mx-auto flex items-start justify-center py-2" style="min-height: calc(100vh - 8rem - var(--dock-offset, 0rem));">
 
     <!-- Modal Container -->
     <div class="w-full max-w-5xl">
-        <div class="form-panel flex max-h-[calc(100vh-9rem)] flex-col">
+        <div class="form-panel flex flex-col" style="max-height: calc(100vh - 9rem - var(--dock-offset, 0rem));">
 
             <!-- Sticky Header with Close Button -->
             <div class="flex shrink-0 items-center justify-between border-b border-line p-6 pb-4">
@@ -61,7 +61,7 @@
                                         <label class="field-label">Selección de Producto</label>
                                         <select name="items[{{ $index }}][product_id]" class="product-select field-control appearance-none" required>
                                             @foreach($products as $product)
-                                                <option value="{{ $product->id }}" {{ old('items.' . $index . '.product_id', $detail->product_id) == $product->id ? 'selected' : '' }}>{{ $product->name }}</option>
+                                                <option value="{{ $product->id }}" data-supplier="{{ $product->supplier_id }}" {{ old('items.' . $index . '.product_id', $detail->product_id) == $product->id ? 'selected' : '' }}>{{ $product->name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -84,8 +84,8 @@
                                     </div>
                                 </div>
                             @endforeach
-                            @if($purchase->details->isEmpty() || !old('items'))
-                                <div class="py-4 text-center text-sm italic text-neutral-400">No hay ítems. Agregue al menos uno.</div>
+                            @if($purchase->details->isEmpty())
+                                <div class="js-empty-items py-4 text-center text-sm italic text-neutral-400">No hay ítems. Agregue al menos uno.</div>
                             @endif
                         </div>
 
@@ -124,7 +124,7 @@
             <select name="items[__INDEX__][product_id]" class="product-select field-control appearance-none" required>
                 <option value="">Seleccionar ítem</option>
                 @foreach($products as $product)
-                    <option value="{{ $product->id }}">{{ $product->name }}</option>
+                    <option value="{{ $product->id }}" data-supplier="{{ $product->supplier_id }}">{{ $product->name }}</option>
                 @endforeach
             </select>
         </div>
@@ -155,11 +155,38 @@
         const itemsContainer = document.getElementById('itemsContainer');
         const addItemBtn = document.getElementById('addItem');
         const totalDisplay = document.getElementById('totalDisplay');
+        const supplierSelect = document.getElementById('supplier_id');
+        // Snapshot the full catalogue so the supplier filter can rebuild each select.
+        const templateSelect = document.getElementById('itemTemplate').content.querySelector('.product-select');
+        const productOptions = templateSelect
+            ? Array.from(templateSelect.options).map(option => option.cloneNode(true))
+            : [];
+
+        function applySupplierFilter(select) {
+            if (!productOptions.length) return;
+            const supplierId = supplierSelect.value;
+            const current = select.value;
+            select.innerHTML = '';
+            select.appendChild(productOptions[0].cloneNode(true));
+            productOptions.slice(1).forEach(option => {
+                // Keep the current choice even if its supplier changed, so edit never loses data.
+                if (!supplierId || option.dataset.supplier === supplierId || option.value === current) {
+                    select.appendChild(option.cloneNode(true));
+                }
+            });
+            select.value = current;
+        }
+
+        function applySupplierFilterToAll() {
+            itemsContainer.querySelectorAll('.product-select').forEach(applySupplierFilter);
+        }
 
         function addItem() {
             const template = document.getElementById('itemTemplate').innerHTML;
             const html = template.replace(/__INDEX__/g, itemCount);
+            itemsContainer.querySelector('.js-empty-items')?.remove();
             itemsContainer.insertAdjacentHTML('beforeend', html);
+            applySupplierFilter(itemsContainer.lastElementChild.querySelector('.product-select'));
             itemCount++;
         }
 
@@ -176,6 +203,7 @@
         }
 
         addItemBtn.addEventListener('click', addItem);
+        supplierSelect.addEventListener('change', applySupplierFilterToAll);
 
         itemsContainer.addEventListener('input', function(e) {
             if (e.target.classList.contains('quantity-input') || e.target.classList.contains('unit-price-input')) {
@@ -189,6 +217,9 @@
                 updateTotal();
             }
         });
+
+        // Restrict the existing rows to the purchase supplier from the start.
+        applySupplierFilterToAll();
 
         // Initial total calculation
         updateTotal();
